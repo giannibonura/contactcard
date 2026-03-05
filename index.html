@@ -1,0 +1,142 @@
+import React, { useState } from 'react';
+import { UserPlus, FileText, Image as ImageIcon, Link as LinkIcon, Linkedin, Globe, Mail, Phone } from 'lucide-react';
+
+const App = () => {
+  const [isVcardDownloaded, setIsVcardDownloaded] = useState(false);
+
+  // Dati utente - Naming DUExCENTO con x minuscola
+  const userData = {
+    name: "Gianni Bonura",
+    role: " Technical Partner",
+    company: "DUExCENTO",
+    email: "gianni.bonura@duexcento.com",
+    phone: "+39 351 5534236",
+    website: "www.duexcento.com",
+    linkedin: "https://linkedin.com/in/giannibonura",
+    keywords: "Apple, tecnico, consulente, MDM, gestione, Mac, iPhone, iPad"
+  };
+
+  const downloadVCard = () => {
+    const vcard = [
+      "BEGIN:VCARD",
+      "VERSION:3.0",
+      "FN:Gianni Bonura",
+      "ORG:DUExCENTO",
+      "TITLE:Apple Technical Partner",
+      "TEL;TYPE=CELL:+393515534236",
+      "EMAIL:gianni.bonura@duexcento.com",
+      "URL:https://www.duexcento.com",
+      `NOTE:Keywords: ${userData.keywords}. Incontrato a evento live.`,
+      "END:VCARD"
+    ].join("\n");
+    
+    const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Gianni_Bonura_DUExCENTO.vcf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setIsVcardDownloaded(true);
+    setTimeout(() => setIsVcardDownloaded(false), 3000);
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-white font-sans flex flex-col items-center justify-center p-6">
+      <div className="w-full max-w-sm flex flex-col items-center">
+        
+        {/* Foto Profilo Circolare */}
+        <div className="relative mb-6">
+          <div className="w-28 h-28 rounded-full border-2 border-white/10 p-1 shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+            <div className="w-full h-full rounded-full overflow-hidden bg-zinc-900">
+              <img 
+                src="https://r.jina.ai/i/9e4198c6d17b43f09f089606d2035222" 
+                alt="Gianni Bonura" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.src = "https://ui-avatars.com/api/?name=Gianni+Bonura&background=18181b&color=fff";
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Header Profilo */}
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-semibold tracking-tight">{userData.name}</h1>
+          <p className="text-[#007aff] font-medium text-lg mt-1">{userData.role}</p>
+        </div>
+
+        {/* Biglietto da visita */}
+        <div className="w-full aspect-[1.75/1] bg-gradient-to-br from-[#1c1c1e] to-[#0a0a0a] rounded-2xl border border-white/10 p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden mb-10">
+          {/* Bagliore di sfondo */}
+          <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-blue-500/5 blur-[100px] pointer-events-none"></div>
+          
+          <div className="relative z-10">
+            <p className="text-[11px] tracking-[0.25em] text-gray-400 font-bold mb-1">DUExCENTO</p>
+            <h2 className="text-2xl font-bold">{userData.name}</h2>
+          </div>
+          
+          <div className="relative z-10 space-y-2">
+            <div className="flex items-center text-sm text-gray-400">
+              <Mail className="w-4 h-4 mr-3 text-[#007aff]" />
+              <span className="font-light">{userData.email}</span>
+            </div>
+            <div className="flex items-center text-sm text-gray-400">
+              <Phone className="w-4 h-4 mr-3 text-[#007aff]" />
+              <span className="font-light">{userData.phone}</span>
+            </div>
+            <div className="flex items-center text-sm text-gray-400">
+              <Globe className="w-4 h-4 mr-3 text-[#007aff]" />
+              <span className="font-light">{userData.website}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Pulsanti Azione */}
+        <div className="w-full space-y-4">
+          <button 
+            onClick={downloadVCard}
+            className={`w-full py-4 rounded-xl font-bold flex items-center justify-center gap-3 transition-all duration-300 shadow-lg ${isVcardDownloaded ? 'bg-green-600' : 'bg-[#007aff] hover:bg-blue-600 active:scale-95'}`}
+          >
+            <UserPlus className="w-5 h-5" />
+            {isVcardDownloaded ? 'Contatto Salvato' : 'Aggiungi ai Contatti'}
+          </button>
+
+          <div className="grid grid-cols-2 gap-4">
+            <button className="py-3.5 rounded-xl bg-[#1c1c1e] border border-white/5 text-sm font-semibold flex items-center justify-center gap-2 active:bg-[#2c2c2e]">
+              <FileText className="w-4 h-4 text-red-500" />
+              Scarica PDF
+            </button>
+            <button 
+              onClick={() => window.print()}
+              className="py-3.5 rounded-xl bg-[#1c1c1e] border border-white/5 text-sm font-semibold flex items-center justify-center gap-2 active:bg-[#2c2c2e]"
+            >
+              <ImageIcon className="w-4 h-4 text-green-500" />
+              Salva Foto
+            </button>
+          </div>
+        </div>
+
+        {/* Footer Link */}
+        <div className="mt-12 flex items-center gap-10 opacity-30 hover:opacity-100 transition-opacity">
+          <a href={userData.linkedin} target="_blank" rel="noopener noreferrer">
+            <Linkedin className="w-6 h-6 hover:text-[#007aff]" />
+          </a>
+          <a href={`https://${userData.website}`} target="_blank" rel="noopener noreferrer">
+            <Globe className="w-6 h-6 hover:text-[#007aff]" />
+          </a>
+        </div>
+
+        {/* Keywords Ricerca */}
+        <p className="mt-12 text-[10px] text-zinc-700 uppercase tracking-[0.2em] text-center max-w-[80%] leading-loose">
+          {userData.keywords}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default App;
+
